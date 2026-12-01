@@ -2,7 +2,29 @@
 #include <string.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
+// BME280 datasheets operating range
+#define TEMP_MIN_CENTI_C (-4000)
+#define TEMP_MAX_CENTI_C 8500
+#define HUM_MIN_MILLI_PCT 0
+#define HUM_MAX_MILLI_PCT 100000
+#define PRESS_MAX_PA 110000
+#define PRESS_MIN_PA 30000
+
+bool reading_valid(const reading_t *r) {
+  if (r->temp_centi_c > TEMP_MAX_CENTI_C || r->temp_centi_c < TEMP_MIN_CENTI_C) {
+    return false;
+  } 
+  if (r->hum_milli_pct > HUM_MAX_MILLI_PCT) {
+    return false;
+  } 
+  if (r->press_pa > PRESS_MAX_PA || r->press_pa < PRESS_MIN_PA) {
+    return false;
+  } 
+
+  return true;
+}
 
 parse_result_t parse_line(const char *line, reading_t *out) {
   const char *prefix = "TEMP=";

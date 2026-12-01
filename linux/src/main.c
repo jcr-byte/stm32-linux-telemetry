@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
           linebuf_result_t r2 = linebuf_feed(&lb, buf[i], &line);
           if (r2 == LINEBUF_LINE) {
             reading_t reading;
+
             parse_result_t pr = parse_line(line, &reading);
             if (pr == PARSE_NOT_DATA) {
               fprintf(stderr, "firmware: \"%s\"\n", line);
@@ -39,18 +40,22 @@ int main(int argc, char *argv[])
               fprintf(stderr, "malformed: \"%s\"\n", line);
             }
             if (pr == PARSE_OK) {
-              int32_t t = reading.temp_centi_c;
-              const char *sign = t < 0 ? "-" : "";
-              uint32_t t_abs = t < 0 ? (uint32_t)-t : (uint32_t)t;
+              if (!reading_valid(&reading)) {
+                fprintf(stderr, "out of range: \"%s\"\n", line);
+              } else {
+                  int32_t t = reading.temp_centi_c;
+                  const char *sign = t < 0 ? "-" : "";
+                  uint32_t t_abs = t < 0 ? (uint32_t)-t : (uint32_t)t;
 
-              fprintf(stdout,
-                      "%s%" PRIu32 ".%02" PRIu32 " C  "
-                      "%" PRIu32 ".%03" PRIu32 " %%RH  "
-                      "%" PRIu32 ".%02" PRIu32 " hPa\n",
-                      sign, t_abs / 100, t_abs % 100,
-                      reading.hum_milli_pct / 1000, reading.hum_milli_pct % 1000,
-                      reading.press_pa / 100, reading.press_pa % 100);
-            }
+                  fprintf(stdout,
+                          "%s%" PRIu32 ".%02" PRIu32 " C  "
+                          "%" PRIu32 ".%03" PRIu32 " %%RH  "
+                          "%" PRIu32 ".%02" PRIu32 " hPa\n",
+                          sign, t_abs / 100, t_abs % 100,
+                          reading.hum_milli_pct / 1000, reading.hum_milli_pct % 1000,
+                          reading.press_pa / 100, reading.press_pa % 100);
+                }
+              }
           }
           if (r2 == LINEBUF_OVERFLOW) {
             fprintf(stderr, "overflow\n");
