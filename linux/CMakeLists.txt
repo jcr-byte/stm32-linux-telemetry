@@ -16,6 +16,7 @@ add_executable(telemetry
   src/main.c
   src/serial.c
   src/linebuf.c
+  src/parser.c
 )
 
 target_compile_options(telemetry PRIVATE -Wall -Wextra -Wpedantic)
